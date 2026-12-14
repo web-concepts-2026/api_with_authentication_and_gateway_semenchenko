@@ -3,13 +3,13 @@ import {verifyToken} from "../utils/jwt.util.js";
 export async function authHook(request, reply){
     if (!request.headers.authorization) {
         reply.status(401)
-        reply.send({ error: 'Missing Authorization header' })
+        return reply.send({ error: 'Missing Authorization header' })
     }
     const [type, token] = (request.headers.authorization).split(" ")
 
     if(type !== "Bearer"){
         reply.code(401);
-        reply.send({ error: 'Wrong token' })
+        return reply.send({ error: 'Wrong token' })
     }
 
     try {
@@ -17,6 +17,6 @@ export async function authHook(request, reply){
         request.user = verifyToken(token, process.env.JWT_SECRET, now)
     } catch {
         reply.code(401)
-        reply.send({ error: 'Invalid or expired token' })
+        return reply.send({ error: 'Invalid or expired token' })
     }
 }

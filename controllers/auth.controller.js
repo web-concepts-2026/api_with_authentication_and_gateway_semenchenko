@@ -5,7 +5,7 @@ export function authHandler(request, reply){
 
     if(login !== process.env.AUTH_LOGIN || password !== process.env.AUTH_PASSWORD){
         reply.code(401);
-        reply.send({ error: 'Wrong credentials' })
+        return reply.send({ error: 'Wrong credentials' })
     }
 
     const now = Math.floor(Date.now() / 1000)

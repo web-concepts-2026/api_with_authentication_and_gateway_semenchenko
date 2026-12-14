@@ -17,12 +17,13 @@ export async function apiHandler(request, reply){
         const response = await fetch(url)
 
         if (!response.ok){
-            reply.send({ error: response.status })
+            reply.code(502)
+            return reply.send({ error: response.status })
         }
         return await response.json()
     } catch {
         reply.code(502)
-        reply.send({ error: 'Bad gateway' })
+        return reply.send({ error: 'Bad gateway' })
     }
 
 }

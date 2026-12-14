@@ -7,35 +7,49 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- TODO: додати форму логіну -->
+  <section id="login-section">
+      <form id="login-form">
+        <input id="login" placeholder="Login" required>
+        <input id="password" type="password" placeholder="Password" required>
+        <button id="login-btn" type="submit" class="btn btn-primary">Log in</button>
+        <p id="login-error" class="error" hidden></p>
+      </form>
+  </section>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#" class="logo">Gadget<span>Hub</span></a>
-      <nav class="nav">
-        <a href="#" class="active">Catalog</a>
-        <a href="#">Deals</a>
-        <a href="#">Brands</a>
-        <a href="#">Support</a>
-      </nav>
-      <button type="button" class="wishlist-btn" id="wishlist-btn">
-        ♡ Wishlist <span class="badge" id="wishlist-count">0</span>
-      </button>
-    </div>
-  </header>
+  <div id="app" hidden>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#" class="logo">Gadget<span>Hub</span></a>
+        <nav class="nav">
+          <a href="#" class="active">Catalog</a>
+          <a href="#">Deals</a>
+          <a href="#">Brands</a>
+          <a href="#">Support</a>
+        </nav>
+        <button type="button" class="wishlist-btn" id="wishlist-btn">
+          ♡ Wishlist <span class="badge" id="wishlist-count">0</span>
+        </button>
+        <span id="user-name"></span>
+        <button id="logout-btn">Log out</button>
+      </div>
+    </header>
 
-  <main class="container">
-    <div class="catalog-header">
-      <h1>Catalog</h1>
-      <p id="status" class="status">Showing 3 of 61 products</p>
-    </div>
+      <main class="container">
+        <div class="catalog-header">
+          <h1>Catalog</h1>
+          <p id="status" class="status">Showing 3 of 61 products</p>
+        </div>
 
-    <nav class="pagination" id="pagination">
-      <button type="button" class="btn" disabled>Previous</button>
-      <span class="page-info">1 / 6</span>
-      <button type="button" class="btn">Next</button>
-    </nav>
-  </main>
+        <ul id="products" class="product-list">
+        </ul>
+
+        <nav class="pagination" id="pagination">
+          <button type="button" class="btn" disabled>Previous</button>
+          <span class="page-info"></span>
+          <button type="button" class="btn">Next</button>
+        </nav>
+      </main>
+  </div>
 
   <footer class="site-footer">
     <div class="container">

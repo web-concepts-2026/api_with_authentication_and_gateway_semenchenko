@@ -1,23 +1,100 @@
 // Base URL: https://http-api-1.zavhorodnii.org
 // Docs:     https://http-api-1.zavhorodnii.org/doc
 
-const API_URL = 'https://http-api-1.zavhorodnii.org'
 const LIMIT = 3
+function getToken(){
+  return localStorage.getItem("token")
+}
 
+function setToken(token){
+  localStorage.setItem("token", token)
+}
+
+function clearToken(){
+  localStorage.removeItem("token")
+}
+
+function decodePayload(token) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+
+    return JSON.parse(jsonPayload);
+  } catch {
+    return null
+  }
+}
+
+const loginSection = document.querySelector('#login-section')
+const appSection = document.querySelector('#app')
+const userName = document.querySelector('#user-name')
+const loginInput = document.querySelector('#login')
+const passwordInput = document.querySelector('#password')
+const loginError = document.querySelector('#login-error')
+const logoutBtn = document.querySelector("#logout-btn")
+
+function showLogin() {
+  appSection.hidden = true
+  loginSection.hidden = false
+  loginError.hidden = true
+}
+
+function showApp(payload) {
+  userName.textContent = payload.login
+  loginSection.hidden = true
+  appSection.hidden = false
+}
+
+const loginForm = document.querySelector('#login-btn')
+
+logoutBtn.addEventListener("click", () => {
+  clearToken()
+  showLogin()
+})
+
+
+loginForm.addEventListener('click', async (event) => {
+  event.preventDefault()
+  const login = loginInput.value
+  const password = passwordInput.value
+
+  const response = await fetch('/auth', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ login: login, password: password })
+  })
+
+  if(!response.ok){
+    loginError.textContent = 'Login error'
+    loginError.hidden = false
+    return
+  }
+
+  const { token } = await response.json()
+
+  setToken(token)
+
+  showApp(decodePayload(token))
+
+  loadCatalog()
+})
 
 let currentPage = 1
-
-// TODO: реалізувати логіку "запушити токен в localstorage"
 
 const productList = document.querySelector('.product-list')
 const [prevBtn, nextBtn] = document.querySelectorAll('#pagination .btn')
 
 async function getProducts(pageNumber = 1, pageLimit = LIMIT){
   const url = `/api/products?page=${pageNumber}&limit=${pageLimit}`
-  const response = await fetch(url)
+  const response = await fetch(url, {headers: {Authorization: `Bearer ${getToken()}`} })
 
-  if(!response.ok) {
-    throw new Error("Failed to fetch data")
+  if (response.status === 401) {
+    clearToken()
+    showLogin()
+    throw new Error('Unauthorized')
   }
 
   const {data, pagination} = await response.json()
@@ -165,7 +242,6 @@ async function onPrevButtonClicked() {
     return
   }
   currentPage -= 1
-  console.log(currentPage)
 
   await loadCatalog()
 }
@@ -184,9 +260,25 @@ function init() {
 
 
 
-async function main(){
+async function main() {
   init()
 
+  const token = getToken()
+
+  if (!token) {
+    showLogin()
+    return
+  }
+
+  const payload = decodePayload(token)
+
+  if (!payload) {
+    clearToken()
+    showLogin()
+    return
+  }
+
+  showApp(payload)
   loadCatalog()
 }
 
